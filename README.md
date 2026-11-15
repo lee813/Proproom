@@ -6,6 +6,7 @@
 
 **Your agent finds the footage, sees it, picks it, clears the rights, drops it into the project and writes the credits.**
 <br>A self-hosted media library for open-licensed images, video and audio. **One container. One folder.**
+<br>**Pull images, videos and audio directly from Wikimedia Commons into your library.**
 <br>Search by meaning with **EmbeddingGemma 2**, which fits on a **4 GB VRAM** GPU.
 
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -107,8 +108,9 @@ up right on the contact sheet.
 <tr>
 <td valign="top">
 
-### 🌍 Restock while you sleep
-Point it at **Wikimedia Commons** or the **Internet Archive** with a spec and a budget: `prop pull pull.yaml --budget 1G`.
+### 🌍 Pull from Wikimedia Commons
+**Bulk pull images, videos and audio from Wikimedia Commons** into your library by search or category. Set a spec
+and a budget: `prop pull pull.yaml --budget 1G`. The Internet Archive is also supported.
 The budget is split by share, each line keeps to its kind, and a video too big for its share is never
 downloaded. New files are indexed when the pull finishes.
 
