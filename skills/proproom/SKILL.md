@@ -134,8 +134,19 @@ Tell the user about those.
 
 ## Restocking in bulk
 
+For a remote HTTP client, send the spec inline; no server-side file, Docker access or SSH is needed. For example:
+
 ```bash
-prop pull --spec assets/library/pull.yaml --budget 1G     # background job
+python3 tools/prop_http.py pull --json '{"spec":{"jobs":[{"source":"commons","kind":"photo","search":"freight train","share":1.0}]},"budget":"1G"}'
+python3 tools/prop_http.py job --json '{"action":"get","job_id":"<job_id>"}'
+```
+
+Use `category` instead of `search` to enumerate a Commons category. Check the job's state and progress; a queued job
+has not finished, and `error`, `rejected`, `deferred` and `lines_skipped` explain candidates it did not add. The same
+inline object works in the CLI (`--spec '{"jobs":[...]}'`) and in the `pull` MCP tool exposed by `prop mcp --admin`.
+
+```bash
+prop pull --spec assets/library/pull.yaml --budget 1G     # server-side YAML file, background job
 prop job --action get --job_id <id>                       # also pause / resume / cancel
 ```
 

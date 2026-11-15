@@ -182,11 +182,13 @@ def _execute_pull_job(ctx: Any, conn: sqlite3.Connection, job_id: str, params: d
     if row["used_bytes"] >= row["budget_bytes"]:
         _finish_pull(ctx, conn, job_id, progress, pm)
         return
-    spec_path = Path(params["spec"])
-    if not spec_path.is_absolute():
-        spec_path = b.home.nas / spec_path
-    content = spec_path.read_text(encoding="utf-8")
-    spec = yaml.safe_load(content) if spec_path.suffix in (".yaml", ".yml") else json.loads(content)
+    spec = params["spec"]
+    if isinstance(spec, str):
+        spec_path = Path(spec)
+        if not spec_path.is_absolute():
+            spec_path = b.home.nas / spec_path
+        content = spec_path.read_text(encoding="utf-8")
+        spec = yaml.safe_load(content) if spec_path.suffix in (".yaml", ".yml") else json.loads(content)
     if not isinstance(spec, dict) or not isinstance(spec.get("jobs"), list):
         raise ProproomError("bad_argument", "Invalid pull specification")
     if cursor["job"] >= len(spec["jobs"]):

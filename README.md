@@ -108,9 +108,13 @@ up right on the contact sheet.
 <td valign="top">
 
 ### 🌍 Restock while you sleep
-Point it at **Wikimedia Commons** or the **Internet Archive** with a spec and a budget: `prop pull --budget 1G`.
+Point it at **Wikimedia Commons** or the **Internet Archive** with a spec and a budget: `prop pull pull.yaml --budget 1G`.
 The budget is split by share, each line keeps to its kind, and a video too big for its share is never
 downloaded. New files are indexed when the pull finishes.
+
+Remote agents can submit the spec directly over HTTP without placing a file on the server:
+`python3 tools/prop_http.py pull --json '{"spec":{"jobs":[{"source":"commons","kind":"photo","search":"railway","share":1.0}]},"budget":"1G"}'`.
+Use `job` to check the queued background job; `pull` is also available through `prop mcp --admin`.
 
 </td>
 <td valign="top">

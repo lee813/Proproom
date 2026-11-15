@@ -2,7 +2,7 @@
 
 Exposes operations as MCP tools:
 - default group: search, remote, fetch, link, credits, share, share_feedback, job, capabilities
-- admin group (optional): db_status, verify, import_project, plugin_list, plugin_reload, plugin_new, plugin_test
+- admin group (optional): pull, db_status, verify, import_project, plugin_list, plugin_reload, plugin_new, plugin_test
 """
 from __future__ import annotations
 
