@@ -41,6 +41,7 @@ def test_full_api_workflow(tmp_path, monkeypatch):
     # Re-initialize http state
     _state["booted"] = booted
     _state["token"] = bootstrap.read_token(home)
+    _state["instance_id"] = ctx.pm().instance_id   # /healthz reports it; set by the startup hook, which TestClient(app) does not run
 
     # Healthz
     r = client.get("/healthz")
