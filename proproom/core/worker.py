@@ -14,7 +14,7 @@ from pathlib import Path
 from typing import Any
 
 from . import db, embedding, hardware, jobs
-from .fetch import evaluate_source_rights, fetch
+from .fetch import choose_offer, evaluate_source_rights, fetch
 from .ids import utcnow
 from .media import kind_family
 from .plugins import run_sync
@@ -266,7 +266,7 @@ def _execute_pull_job(ctx: Any, conn: sqlite3.Connection, job_id: str, params: d
                 raise ProproomError("policy_missing", "Pull policy is missing")
             verdict, reasons, _, _, _ = evaluate_source_rights(ctx=ctx, pm=pm, policy_version=b.policy_version,
                 policy_rules=json.loads(policy["rules"]), source_name=source, external_id=ext_id, resolved=resolved)
-            offer = resolved.offers[0] if resolved.offers else None
+            offer = choose_offer(resolved.offers)   # the copy fetch() will download, for the budget check
             if want_family and kind_family(resolved.kind) != want_family:
                 decision, reason = "skipped", f"kind_{resolved.kind}"
             elif verdict != "allow":

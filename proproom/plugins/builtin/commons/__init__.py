@@ -226,7 +226,7 @@ class CommonsSource:
                     height=ii.get("thumbheight"),
                 ))
 
-        # Check video derivatives (prioritise <= 1080p derivative over original)
+        # Video derivatives: offer the tallest vp9 one <= 1080p; core.fetch.choose_offer decides between it and the original
         if "videoinfo" in page and page["videoinfo"]:
             vi = page["videoinfo"][0]
             derivatives = vi.get("derivatives", [])
