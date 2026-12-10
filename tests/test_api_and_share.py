@@ -41,6 +41,10 @@ def test_full_api_workflow(tmp_path, monkeypatch):
     # Re-initialize http state
     _state["booted"] = booted
     _state["token"] = bootstrap.read_token(home)
+    # The startup hook sets these, but TestClient(app) outside a `with` block never runs it; without them the
+    # endpoints passed only when an earlier test in the same worker process had left them behind.
+    _state["pm"] = ctx.pm()
+    _state["instance_id"] = _state["pm"].instance_id
 
     # Healthz
     r = client.get("/healthz")

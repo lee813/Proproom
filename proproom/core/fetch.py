@@ -19,6 +19,31 @@ from .plugins import run_sync
 from ..sdk.errors import ProproomError
 from ..sdk.types import RepresentationOffer, ResolvedSource, RightsEvidence, SearchRequest, SourceRef, TransferRequest
 
+WEB_VIDEO_MIMES = ("video/webm", "video/mp4")
+MAX_VIDEO_HEIGHT = 1080
+
+
+def choose_offer(offers: list[RepresentationOffer]) -> RepresentationOffer | None:
+    """The representation to download.
+
+    Video: the sharpest copy at most MAX_VIDEO_HEIGHT tall. A source's video transcode wins when it is at least as
+    sharp as the original; the original wins when it is sharper, at most MAX_VIDEO_HEIGHT and in a web container
+    (2026-12-10: Commons offered only 240p/480p transcodes of 1080p originals and fetch took the 480p).
+    Anything else (photos, audio, documents): the original. A photo's thumbnail is never chosen over it.
+    """
+    if not offers:
+        return None
+    original = next((o for o in offers if o.role == "original"), None)
+    transcodes = [o for o in offers if o.role != "original" and o.mime.startswith("video/")
+                  and o.height and o.height <= MAX_VIDEO_HEIGHT]
+    best = max(transcodes, key=lambda o: o.height, default=None)
+    original_usable = (original is not None and original.height is not None
+                       and original.height <= MAX_VIDEO_HEIGHT
+                       and original.mime.split(";")[0].strip().lower() in WEB_VIDEO_MIMES)
+    if original_usable and (best is None or original.height > best.height):
+        return original
+    return best or original or offers[0]
+
 
 def evaluate_source_rights(
     ctx: Any,
@@ -237,19 +262,7 @@ def fetch(ctx: Any, args: dict[str, Any]) -> dict[str, Any]:
                 retryable=False,
             )
 
-        # Choose offer (prefer <=1080p video derivative over full original, else original)
-        chosen_offer = None
-        for off in resolved.offers:
-            if off.role == "vp9_1080" or (off.role != "original" and off.height and off.height <= 1080):
-                chosen_offer = off
-                break
-        if not chosen_offer:
-            for off in resolved.offers:
-                if off.role == "original":
-                    chosen_offer = off
-                    break
-        if not chosen_offer:
-            chosen_offer = resolved.offers[0]
+        chosen_offer = choose_offer(resolved.offers)
 
         # Special protocols stream into a core-owned sink after rights evaluation.
         max_bytes = args.get("max_bytes")
